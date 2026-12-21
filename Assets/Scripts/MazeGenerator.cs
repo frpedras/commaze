@@ -138,7 +138,9 @@ public class MazeGenerator : MonoBehaviour
                 if (!visited[x, y]) // If not visited, place a wall
                 {
                     GameObject wall = Instantiate(wallPrefab, new Vector3(x * 2, 1, y * 2), Quaternion.identity, walls.transform);
-                    if (wall.TryGetComponent<ForestWallCrown>(out var crown))
+                    bool forest = wall.TryGetComponent<ForestWallCrown>(out var crown);
+                    bool snowy = wall.TryGetComponent<SnowyWall>(out var snowyWall);
+                    if (forest || snowy)
                     {
                         int mask = 0;
                         if (IsWall(x + 1, y)) mask |= 1;
@@ -149,7 +151,8 @@ public class MazeGenerator : MonoBehaviour
                         if (IsWall(x - 1, y + 1)) mask |= 32;
                         if (IsWall(x + 1, y - 1)) mask |= 64;
                         if (IsWall(x - 1, y - 1)) mask |= 128;
-                        crown.SetNeighbors(mask);
+                        if (forest) crown.SetNeighbors(mask);
+                        if (snowy) snowyWall.SetNeighbors(mask);
                     }
                 }
                 else // If visited, place a floor

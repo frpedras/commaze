@@ -11,4 +11,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Forest.unity
     guid: fb8659bfff5e90b8c2978ef09f93402f
+  - enabled: 1
+    path: Assets/Scenes/Snowy Village.unity
+    guid: 821003674e55330dc9576b4d86146fcc
   m_configObjects: {}
