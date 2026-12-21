@@ -19,7 +19,7 @@ public class MazeGenerator : MonoBehaviour
     private int gridHeight;
     private List<Transform> createdSigns = new List<Transform>();
     private System.Random rand = new System.Random();
-    private const string Letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static readonly string[] Symbols =
     {
         "▲", "△", "▼", "▽", "◀", "◁", "▶", "▷", "■", "□", "◆", "◇", "●", "○",
