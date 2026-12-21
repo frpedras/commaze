@@ -8,6 +8,7 @@ public sealed class WinnerOrnaments : MaskableGraphic
     public enum Layer { Backdrop, PanelShimmer }
 
     [SerializeField] private Layer layer;
+    [SerializeField] private bool forestMotif;
     [SerializeField] private Color gold = new Color(1f, 0.73f, 0.30f);
     [SerializeField, Range(0f, 1f)] private float rayStrength = 0.20f;
     [SerializeField, Range(0f, 1f)] private float shimmerStrength = 0.24f;
@@ -44,7 +45,10 @@ public sealed class WinnerOrnaments : MaskableGraphic
         Vector2 sun = new Vector2(r.xMin + r.width * 0.5f, r.yMin + r.height * 0.83f);
         DrawRays(mesh, sun, unit * 1.15f, time);
         DrawMotes(mesh, r, unit, time);
-        DrawEmblem(mesh, sun, unit * 0.045f, time);
+        if (forestMotif)
+            DrawLeafEmblem(mesh, sun, unit * 0.045f, time);
+        else
+            DrawEmblem(mesh, sun, unit * 0.045f, time);
     }
 
     private void DrawRays(VertexHelper mesh, Vector2 center, float radius, float time)
@@ -109,6 +113,30 @@ public sealed class WinnerOrnaments : MaskableGraphic
             Vector2 c = b + Vector2.down * radius * 0.13f;
             Vector2 d = a + Vector2.down * radius * 0.15f;
             Quad(mesh, a, b, c, d, edge, bright, edge, edge);
+        }
+    }
+
+    private void DrawLeafEmblem(VertexHelper mesh, Vector2 center, float radius, float time)
+    {
+        Color edge = gold;
+        edge.a = 0.85f;
+        Color light = Color.Lerp(gold, Color.white, 0.45f);
+        light.a = 0.9f + 0.1f * Mathf.Sin(time * 2f);
+        Vector2 bottom = center + Vector2.down * radius;
+        Vector2 tip = center + Vector2.up * radius * 1.2f;
+        Vector2 left = center + Vector2.left * radius * 0.62f;
+        Vector2 right = center + Vector2.right * radius * 0.62f;
+        Triangle(mesh, bottom, left, tip, edge, edge, light);
+        Triangle(mesh, bottom, tip, right, edge, light, light);
+        for (int side = -1; side <= 1; side += 2)
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 root = center + new Vector2(side * radius * (0.65f + i * 0.56f), radius * (-0.65f + i * 0.19f));
+            Vector2 end = root + new Vector2(side * radius * 0.75f, radius * 0.72f);
+            Vector2 middle = (root + end) * 0.5f;
+            Vector2 spread = new Vector2(-side * radius * 0.16f, radius * 0.17f);
+            Triangle(mesh, root, middle + spread, end, edge, edge, light);
+            Triangle(mesh, root, end, middle - spread, edge, light, light);
         }
     }
 

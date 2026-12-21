@@ -137,7 +137,20 @@ public class MazeGenerator : MonoBehaviour
             {
                 if (!visited[x, y]) // If not visited, place a wall
                 {
-                    Instantiate(wallPrefab, new Vector3(x * 2, 1, y * 2), Quaternion.identity, walls.transform);
+                    GameObject wall = Instantiate(wallPrefab, new Vector3(x * 2, 1, y * 2), Quaternion.identity, walls.transform);
+                    if (wall.TryGetComponent<ForestWallCrown>(out var crown))
+                    {
+                        int mask = 0;
+                        if (IsWall(x + 1, y)) mask |= 1;
+                        if (IsWall(x - 1, y)) mask |= 2;
+                        if (IsWall(x, y + 1)) mask |= 4;
+                        if (IsWall(x, y - 1)) mask |= 8;
+                        if (IsWall(x + 1, y + 1)) mask |= 16;
+                        if (IsWall(x - 1, y + 1)) mask |= 32;
+                        if (IsWall(x + 1, y - 1)) mask |= 64;
+                        if (IsWall(x - 1, y - 1)) mask |= 128;
+                        crown.SetNeighbors(mask);
+                    }
                 }
                 else // If visited, place a floor
                 {
@@ -145,6 +158,11 @@ public class MazeGenerator : MonoBehaviour
                 }
             }
         }
+    }
+
+    private bool IsWall(int x, int y)
+    {
+        return x >= 0 && y >= 0 && x < gridWidth && y < gridHeight && !visited[x, y];
     }
 
     private bool IsInBounds(int x, int y)
