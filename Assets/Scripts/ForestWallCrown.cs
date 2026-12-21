@@ -336,6 +336,16 @@ public sealed class ForestWallCrown : MonoBehaviour
                 float ds = (depths[row, hi] - depths[row, lo]) / ((float)(hi - lo) / Steps);
                 float dy = (depths[up, i] - depths[down, i]) / ((float)(up - down) / rows * (tops[i] + .5f));
                 Vector2 p = RoundPoint(Vector2.Lerp(corners[side], corners[(side + 1) % 4], (float)i / Steps), mask);
+                // A continuing face needs the same centered derivative on both tiles.
+                // One-sided differences leave a visible lighting seam at the join.
+                if ((i == 0 && continuesAtStart[side]) || (i == Steps && continuesAtEnd[side]))
+                {
+                    float y = Mathf.Lerp(-.5f, tops[i], (float)row / rows);
+                    float fade = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((tops[i] - y) / .075f));
+                    const float epsilon = .005f;
+                    ds = (FaceDepth(tileX, tileZ, p + tangent * epsilon, y, sideNormal, fade)
+                        - FaceDepth(tileX, tileZ, p - tangent * epsilon, y, sideNormal, fade)) / (2f * epsilon);
+                }
                 Vector2 n = ContactNormal(p, mask, baseNormals[i]);
                 Vector3 normal = new Vector3(n.x + tangent.x * ds, dy, n.y + tangent.y * ds).normalized;
                 faceNormals.Add(normal);
@@ -353,6 +363,16 @@ public sealed class ForestWallCrown : MonoBehaviour
             normals[i] = i < topCount ? Vector3.Lerp(sideNormal, normals[i], rimBlend[i]).normalized : faceNormals[i - topCount];
         }
         mesh.normals = normals;
+        // The world-projected surface shader still needs a tangent basis for its
+        // bump normal. Generated meshes do not inherit one from the prefab.
+        var tangents = new Vector4[normals.Length];
+        for (int i = 0; i < normals.Length; i++)
+        {
+            Vector3 n = normals[i];
+            Vector3 t = Vector3.Cross(Mathf.Abs(n.y) > .9f ? Vector3.forward : Vector3.up, n).normalized;
+            tangents[i] = new Vector4(t.x, t.y, t.z, 1f);
+        }
+        mesh.tangents = tangents;
         mesh.RecalculateBounds();
         return mesh;
     }

@@ -447,8 +447,10 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   rainShader: {fileID: 4800000, guid: 6d572b4b1ac349a4992a443c23ff873a, type: 3}
-  dropsPerSecond: 650
-  ripplesPerSecond: 20
+  dropsPerSecond: 1500
+  ripplesPerSecond: 180
+  splashDropsPerImpact: 4
+  impactRadius: 5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

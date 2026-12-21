@@ -1,21 +1,28 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Keep the Forest soundtrack playing when a maze round reloads.</summary>
-public sealed class ForestSoundscape : MonoBehaviour
+/// <summary>Keep the current level's soundtrack playing when a maze round reloads.</summary>
+public sealed class SceneSoundscape : MonoBehaviour
 {
     [SerializeField] private AudioClip soundtrack;
     [SerializeField, Range(0f, 1f)] private float volume = .85f;
-    private static ForestSoundscape instance;
+    private static SceneSoundscape instance;
+    private string sceneName;
 
     private void Awake()
     {
         if (instance != null && instance != this)
         {
-            Destroy(gameObject);
-            return;
+            if (instance.sceneName == gameObject.scene.name)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            instance.GetComponent<AudioSource>().Stop();
+            Destroy(instance.gameObject);
         }
         instance = this;
+        sceneName = gameObject.scene.name;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
         AudioSource source = gameObject.AddComponent<AudioSource>();
@@ -29,13 +36,12 @@ public sealed class ForestSoundscape : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode == LoadSceneMode.Single && scene.name != "Forest") Destroy(gameObject);
+        if (mode == LoadSceneMode.Single && scene.name != sceneName) Destroy(gameObject);
     }
 
     private void OnDestroy()
     {
-        if (instance != this) return;
         SceneManager.sceneLoaded -= OnSceneLoaded;
-        instance = null;
+        if (instance == this) instance = null;
     }
 }
