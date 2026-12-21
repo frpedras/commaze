@@ -10,6 +10,7 @@ public sealed class WinnerOrnaments : MaskableGraphic
     [SerializeField] private Layer layer;
     [SerializeField] private bool forestMotif;
     [SerializeField] private bool libraryMotif;
+    [SerializeField] private bool cafeMotif;
     [SerializeField] private Color gold = new Color(1f, 0.73f, 0.30f);
     [SerializeField, Range(0f, 1f)] private float rayStrength = 0.20f;
     [SerializeField, Range(0f, 1f)] private float shimmerStrength = 0.24f;
@@ -46,7 +47,9 @@ public sealed class WinnerOrnaments : MaskableGraphic
         Vector2 sun = new Vector2(r.xMin + r.width * 0.5f, r.yMin + r.height * 0.83f);
         DrawRays(mesh, sun, unit * 1.15f, time);
         DrawMotes(mesh, r, unit, time);
-        if (libraryMotif)
+        if (cafeMotif)
+            DrawCupEmblem(mesh, sun, unit * 0.045f, time);
+        else if (libraryMotif)
             DrawBookEmblem(mesh, sun, unit * 0.045f, time);
         else if (forestMotif)
             DrawLeafEmblem(mesh, sun, unit * 0.045f, time);
@@ -166,6 +169,36 @@ public sealed class WinnerOrnaments : MaskableGraphic
             }
         }
         Diamond(mesh, center + Vector2.up * radius * 1.65f, radius * 0.18f, page);
+    }
+
+    private void DrawCupEmblem(VertexHelper mesh, Vector2 center, float r, float time)
+    {
+        Color edge = gold;
+        edge.a = .9f;
+        Color light = Color.Lerp(gold, Color.white, .4f);
+        light.a = .9f + .1f * Mathf.Sin(time * 2f);
+        Vector2 top = center + Vector2.up * r * .35f;
+        Quad(mesh, top + Vector2.left * r, top + Vector2.right * r,
+            center + new Vector2(.72f * r, -.65f * r), center + new Vector2(-.72f * r, -.65f * r),
+            light, light, edge, edge);
+        Quad(mesh, center + new Vector2(-1.25f * r, -.77f * r), center + new Vector2(1.3f * r, -.77f * r),
+            center + new Vector2(.95f * r, -.91f * r), center + new Vector2(-.95f * r, -.91f * r),
+            edge, edge, light, light);
+        for (int i = 0; i < 12; i++)
+        {
+            float a = -Mathf.PI / 2 + i * Mathf.PI / 12;
+            float b = a + Mathf.PI / 12;
+            Vector2 origin = center + new Vector2(.88f * r, -.13f * r);
+            Quad(mesh, origin + Direction(a) * r * .48f, origin + Direction(b) * r * .48f,
+                origin + Direction(b) * r * .32f, origin + Direction(a) * r * .32f, edge, edge, light, light);
+        }
+        for (int i = -1; i <= 1; i++)
+        for (int j = 0; j < 5; j++)
+        {
+            float y = .55f + j * .19f;
+            Vector2 p = center + new Vector2((i * .43f + .10f * Mathf.Sin(j * .9f + time * 2)) * r, y * r);
+            Diamond(mesh, p, r * .045f * (1 - j * .12f), light);
+        }
     }
 
     private void DrawShimmer(VertexHelper mesh, Rect r, float time)

@@ -141,7 +141,8 @@ public class MazeGenerator : MonoBehaviour
                     bool forest = wall.TryGetComponent<ForestWallCrown>(out var crown);
                     bool snowy = wall.TryGetComponent<SnowyWall>(out var snowyWall);
                     bool library = wall.TryGetComponent<LibraryWall>(out var libraryWall);
-                    if (forest || snowy || library)
+                    bool cafe = wall.TryGetComponent<CafeWall>(out var cafeWall);
+                    if (forest || snowy || library || cafe)
                     {
                         int mask = 0;
                         if (IsWall(x + 1, y)) mask |= 1;
@@ -155,6 +156,7 @@ public class MazeGenerator : MonoBehaviour
                         if (forest) crown.SetNeighbors(mask);
                         if (snowy) snowyWall.SetNeighbors(mask);
                         if (library) libraryWall.SetNeighbors(mask);
+                        if (cafe) cafeWall.SetNeighbors(mask);
                     }
                 }
                 else // If visited, place a floor
