@@ -789,7 +789,7 @@ GameObject:
   - component: {fileID: 7100000182}
   - component: {fileID: 7100000183}
   m_Layer: 0
-  m_Name: Enamel face
+  m_Name: Carved panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -843,7 +843,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c611b7ff99bd44c1acb502e5fc9a66c0, type: 2}
+  - {fileID: 2100000, guid: ad2b70e057af4d3e885c5f58a87df4c2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2407,6 +2407,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5479120678771592844}
   - component: {fileID: 7100000004}
+  - component: {fileID: 7100000005}
   m_Layer: 0
   m_Name: Sign
   m_TagString: Untagged
@@ -2561,7 +2562,7 @@ MonoBehaviour:
   m_text: "\u25BC = B"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: f1e083f7c0174596b03a91b9987410e6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2633,3 +2634,17 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 8001815102140766389}
   m_maskType: 0
+--- !u!114 &7100000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5245084573069886674}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae160491c44748c3ac948fa711bf83b0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  sourceFont: {fileID: 12800000, guid: 779b62f21fb04749a2ecbb25738a5ae7, type: 3}
+  target: {fileID: 7339450699727220217}

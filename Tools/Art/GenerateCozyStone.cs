@@ -118,10 +118,42 @@ public static class GenerateCozyStone
         }
     }
 
+    public static void WriteSandstone(string directory)
+    {
+        System.IO.Directory.CreateDirectory(directory);
+        using (var bitmap = new Bitmap(Size, Size, PixelFormat.Format32bppArgb))
+        {
+            var data = bitmap.LockBits(new Rectangle(0, 0, Size, Size), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+            var pixels = new byte[Size * Size * 4];
+            for (int y = 0; y < Size; y++)
+            for (int x = 0; x < Size; x++)
+            {
+                double u = (x + .5) / Size, v = (y + .5) / Size;
+                double cloud = Noise(u, v, 8, 102) - .5;
+                double grain = Noise(u, v, 144, 103) - .5;
+                double grit = Noise(u, v, 384, 104) - .5;
+                double speck = Hash(x, y, 105);
+                double sediment = Math.Sin(Tau * (u * 2 + v * 7) + cloud * 5);
+                double fleck = Smooth(.96, 1, speck) - (1 - Smooth(0, .035, speck));
+                double tone = cloud * 19 + grain * 15 + grit * 11 + sediment * 2 + fleck * 13;
+                double height = .52 + cloud * .11 + grain * .12 + grit * .08 + fleck * .05;
+                int i = (y * Size + x) * 4;
+                pixels[i] = Byte(120 + tone * .78);
+                pixels[i + 1] = Byte(160 + tone * .92);
+                pixels[i + 2] = Byte(190 + tone);
+                pixels[i + 3] = Byte(height * 255);
+            }
+            Marshal.Copy(pixels, 0, data.Scan0, pixels.Length);
+            bitmap.UnlockBits(data);
+            bitmap.Save(System.IO.Path.Combine(directory, "CarvedSandstone.png"), ImageFormat.Png);
+        }
+    }
+
     public static void WriteMaps(string directory)
     {
         System.IO.Directory.CreateDirectory(directory);
         Write(System.IO.Path.Combine(directory, "HoneyLimestone.png"), true);
         Write(System.IO.Path.Combine(directory, "WarmFlagstone.png"), false);
+        WriteSandstone(directory);
     }
 }
