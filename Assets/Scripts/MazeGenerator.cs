@@ -8,6 +8,7 @@ public class MazeGenerator : MonoBehaviour
     public int width = 10; // Width of the maze
     public int height = 10; // Height of the maze
     public int signs = 7; // Number of signs in the maze
+    [SerializeField, Min(0)] private int decorationCount = 10;
     public GameObject wallPrefab; // Prefab for walls
     public GameObject floorPrefab; // Prefab for floor
 
@@ -100,6 +101,7 @@ public class MazeGenerator : MonoBehaviour
             playerController.SetSigns(createdSigns);
         }
 
+        MazeDecorations.Scatter(visited, outPos, new Vector2Int(midX, midY), transform, decorationCount);
         return signsSet == signs;
     }
 
