@@ -7,7 +7,6 @@ public class PlayerController : MonoBehaviour
     public float rotationSpeed = 8f;
     public float arrivalDistance = 1f;
     public float signLookDuration = 3f;
-    public float signLookSpeedMultiplier = 0.35f;
 
     private List<Transform> signsToVisit = new List<Transform>();
     private int currentSignIndex = 0;
@@ -19,7 +18,6 @@ public class PlayerController : MonoBehaviour
     private int currentPathTargetSignIndex = -1;
     private bool isWaitingAtSign = false;
     private float signLookTimer = 0f;
-    private Quaternion rotationBeforeSignLook;
     private Transform currentSignLookTarget;
 
     private readonly Vector2Int[] directions =
@@ -63,12 +61,6 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        if (HasReachedTarget(targetSign))
-        {
-            BeginSignLook(targetSign);
-            return;
-        }
-
         if (currentPath.Count == 0 || currentPathIndex >= currentPath.Count || currentPathTargetSignIndex != currentSignIndex)
         {
             Vector2Int startCell = WorldToGrid(transform.position);
@@ -84,11 +76,19 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        // The last cell contains the totem. Stop at the cell immediately before it.
+        int lookCellIndex = Mathf.Max(0, currentPath.Count - 2);
         Vector3 targetPosition = GridToWorld(currentPath[currentPathIndex]);
         Vector3 direction = targetPosition - transform.position;
 
-        if (direction.sqrMagnitude <= arrivalDistance * arrivalDistance)
+        float tolerance = currentPathIndex == lookCellIndex ? 0.05f : Mathf.Max(0.01f, arrivalDistance);
+        if (direction.sqrMagnitude <= tolerance * tolerance)
         {
+            if (currentPathIndex == lookCellIndex)
+            {
+                BeginSignLook(targetSign);
+                return;
+            }
             currentPathIndex++;
             return;
         }
@@ -106,8 +106,9 @@ public class PlayerController : MonoBehaviour
     {
         isWaitingAtSign = true;
         signLookTimer = signLookDuration;
-        rotationBeforeSignLook = transform.rotation;
-        currentSignLookTarget = targetSign != null && targetSign.childCount > 0 ? targetSign.GetChild(0) : targetSign;
+        currentSignLookTarget = targetSign != null ? targetSign.Find("Text") : null;
+        if (currentSignLookTarget == null)
+            currentSignLookTarget = targetSign;
         currentPath.Clear();
         currentPathIndex = 0;
     }
@@ -129,77 +130,12 @@ public class PlayerController : MonoBehaviour
         }
 
         if (signLookTimer > 0f)
-        {
-            MoveTowardNextSign(signLookSpeedMultiplier);
             return;
-        }
 
         isWaitingAtSign = false;
-        transform.rotation = rotationBeforeSignLook;
         AdvanceToNextSign();
     }
 
-    private void MoveTowardNextSign(float speedMultiplier)
-    {
-        if (signsToVisit.Count == 0)
-            return;
-
-        int nextSignIndex = (currentSignIndex + 1) % signsToVisit.Count;
-        Transform nextSign = signsToVisit[nextSignIndex];
-        if (nextSign == null)
-            return;
-
-        if (currentPath.Count == 0 || currentPathIndex >= currentPath.Count || currentPathTargetSignIndex != nextSignIndex)
-        {
-            Vector2Int startCell = WorldToGrid(transform.position);
-            Vector2Int targetCell = WorldToGrid(nextSign.position);
-            currentPath = FindPath(startCell, targetCell);
-            currentPathIndex = 0;
-            currentPathTargetSignIndex = nextSignIndex;
-        }
-
-        if (currentPath.Count == 0 || currentPathIndex >= currentPath.Count)
-            return;
-
-        Vector3 targetPosition = GridToWorld(currentPath[currentPathIndex]);
-        Vector3 direction = targetPosition - transform.position;
-
-        if (direction.sqrMagnitude <= arrivalDistance * arrivalDistance)
-        {
-            currentPathIndex++;
-            return;
-        }
-
-        float effectiveSpeed = moveSpeed * speedMultiplier;
-        transform.position = Vector3.MoveTowards(transform.position, targetPosition, effectiveSpeed * Time.deltaTime);
-
-        if (isWaitingAtSign && currentSignLookTarget != null)
-        {
-            Vector3 lookDirection = currentSignLookTarget.position - transform.position;
-            lookDirection.y = 0f;
-
-            if (lookDirection.sqrMagnitude > 0.0001f)
-            {
-                Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
-            }
-        }
-        else if (direction.sqrMagnitude > 0.0001f)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
-        }
-    }
-
-    private bool HasReachedTarget(Transform targetSign)
-    {
-        if (targetSign == null)
-            return true;
-
-        Vector3 targetPosition = targetSign.position;
-        targetPosition.y = transform.position.y;
-        return (transform.position - targetPosition).sqrMagnitude <= arrivalDistance * arrivalDistance;
-    }
 
     private void AdvanceToNextSign()
     {
