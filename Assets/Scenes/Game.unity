@@ -354,6 +354,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maze: {fileID: 35887350}
   chat: {fileID: 1800000003}
+  winnerScreenPrefab: {fileID: 11400000, guid: 084e9a1fce6e4b319d0f0b6692f9082e, type: 3}
   winnerDisplaySeconds: 60
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
