@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class MazeGenerator : MonoBehaviour
 {
+    public string GeneratedWord { get; private set; }
+
     public int width = 10; // Width of the maze
     public int height = 10; // Height of the maze
     public int signs = 7; // Number of signs in the maze
@@ -77,7 +79,7 @@ public class MazeGenerator : MonoBehaviour
         bool[,] outPos = new bool[gridWidth, gridHeight];
 
         int attemped = 0;
-        while (signsSet < signs || attemped >= 10000){
+        while (signsSet < signs && attemped < 10000){
             int x = UnityEngine.Random.Range(1, gridWidth - 1);
             int y = UnityEngine.Random.Range(1, gridHeight - 1);
             if (visited[x, y] && !outPos[x,y] && IsInCorner(x,y)){
@@ -185,7 +187,8 @@ public class MazeGenerator : MonoBehaviour
 
     private void SetupSigns()
     {
-        string word = GenerateRandomWord(signs - 1);
+        string word = GenerateRandomWord(Mathf.Max(0, createdSigns.Count - 1));
+        GeneratedWord = word;
         Dictionary<char, string> symbolMap = CreateSymbolMap(word);
         Debug.Log($"Generated word: {word}");
 
@@ -193,7 +196,7 @@ public class MazeGenerator : MonoBehaviour
         foreach (Transform sign in createdSigns)
         {
             var signText = sign.Find("Text").GetComponent<TMPro.TextMeshPro>();
-            if (counter == signs - 1)
+            if (counter == createdSigns.Count - 1)
                 signText.SetText(EncodeWord(word, symbolMap));
             else
                 signText.SetText(word[counter] + " = " + symbolMap[word[counter]]);
