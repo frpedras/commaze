@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Creates purely visual props on unoccupied maze cells.</summary>
-public static class MazeDecorations
+/// <summary>Places editable decoration prefabs on unoccupied maze cells.</summary>
+public static partial class MazeDecorations
 {
+    private static DecorationCatalog catalog;
+#if UNITY_EDITOR
     private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
     private static readonly List<Prop> Prototypes = new List<Prop>();
     private static Mesh sphere, box, cylinder, taper, ring, cup, crystal, patch;
@@ -19,14 +21,18 @@ public static class MazeDecorations
     private static readonly Color Steel = new Color(.27f, .34f, .37f);
     private static readonly Color Paper = new Color(.89f, .81f, .62f);
     private static readonly Color Violet = new Color(.49f, .20f, .88f);
+#endif
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetCache()
     {
+        catalog = null;
+#if UNITY_EDITOR
         Materials.Clear();
         Prototypes.Clear();
         sphere = box = cylinder = taper = ring = cup = crystal = patch = null;
         wearTexture = null;
+#endif
     }
 
     public static void Scatter(bool[,] walkable, bool[,] signs, Vector2Int start, Transform parent, int count)
@@ -52,11 +58,18 @@ public static class MazeDecorations
             Vector2Int temp = cells[i]; cells[i] = cells[j]; cells[j] = temp;
         }
 
-        EnsureLibrary();
+        if (catalog == null) catalog = Resources.Load<DecorationCatalog>("Decorations/DecorationCatalog");
+        if (catalog == null || catalog.prefabs == null || catalog.prefabs.Length == 0)
+        {
+            Debug.LogWarning("Decoration catalog is missing. Generate decoration prefabs from the Tools menu.");
+            return;
+        }
         var root = new GameObject("Scattered decorations");
         root.transform.SetParent(parent, true);
         var types = new List<int>();
-        for (int i = 0; i < Prototypes.Count; i++) types.Add(i);
+        for (int i = 0; i < catalog.prefabs.Length; i++)
+            if (catalog.prefabs[i] != null) types.Add(i);
+        if (types.Count == 0) return;
         for (int i = types.Count - 1; i > 0; i--)
         {
             int j = random.Next(i + 1);
@@ -64,16 +77,17 @@ public static class MazeDecorations
         }
         for (int i = 0; i < Mathf.Min(count, cells.Count); i++)
         {
-            Prop model = Prototypes[types[i % types.Count]];
+            GameObject prefab = catalog.prefabs[types[i % types.Count]];
             Vector2Int cell = cells[i];
             // Tuck the prop into a random corner of its two-unit floor tile.
             float xOffset = (random.Next(2) == 0 ? -1f : 1f) * (.60f + (float)random.NextDouble() * .06f);
             float zOffset = (random.Next(2) == 0 ? -1f : 1f) * (.60f + (float)random.NextDouble() * .06f);
             Vector3 position = new Vector3(cell.x * 2f + xOffset, .008f, cell.y * 2f + zOffset);
-            model.Create(position, Quaternion.Euler(0, (float)random.NextDouble() * 360f, 0), root.transform);
+            Object.Instantiate(prefab, position, Quaternion.Euler(0, (float)random.NextDouble() * 360f, 0), root.transform);
         }
     }
 
+#if UNITY_EDITOR
     private static Material Paint(Color color, float shine = .25f, float emission = 0f)
     {
         string key = color.ToString("F3") + "/" + shine + "/" + emission;
@@ -181,7 +195,7 @@ public static class MazeDecorations
             pixels[y * size + x] = new Color(mottle, grain, scuff, 1f);
         }
         texture.SetPixels(pixels);
-        texture.Apply(true, true);
+        texture.Apply(true, false);
         return texture;
     }
 
@@ -514,4 +528,5 @@ public static class MazeDecorations
         }
         return Surface("Football panel", v, t, n);
     }
+#endif
 }
