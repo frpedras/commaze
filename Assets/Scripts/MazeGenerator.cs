@@ -140,7 +140,8 @@ public class MazeGenerator : MonoBehaviour
                     GameObject wall = Instantiate(wallPrefab, new Vector3(x * 2, 1, y * 2), Quaternion.identity, walls.transform);
                     bool forest = wall.TryGetComponent<ForestWallCrown>(out var crown);
                     bool snowy = wall.TryGetComponent<SnowyWall>(out var snowyWall);
-                    if (forest || snowy)
+                    bool library = wall.TryGetComponent<LibraryWall>(out var libraryWall);
+                    if (forest || snowy || library)
                     {
                         int mask = 0;
                         if (IsWall(x + 1, y)) mask |= 1;
@@ -153,6 +154,7 @@ public class MazeGenerator : MonoBehaviour
                         if (IsWall(x - 1, y - 1)) mask |= 128;
                         if (forest) crown.SetNeighbors(mask);
                         if (snowy) snowyWall.SetNeighbors(mask);
+                        if (library) libraryWall.SetNeighbors(mask);
                     }
                 }
                 else // If visited, place a floor
@@ -166,6 +168,11 @@ public class MazeGenerator : MonoBehaviour
     private bool IsWall(int x, int y)
     {
         return x >= 0 && y >= 0 && x < gridWidth && y < gridHeight && !visited[x, y];
+    }
+
+    public bool IsOpenCell(int x, int y)
+    {
+        return visited != null && x >= 0 && y >= 0 && x < gridWidth && y < gridHeight && visited[x, y];
     }
 
     private bool IsInBounds(int x, int y)

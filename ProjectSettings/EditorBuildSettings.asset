@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Snowy Village.unity
     guid: 821003674e55330dc9576b4d86146fcc
+  - enabled: 1
+    path: Assets/Scenes/Enchanted Library.unity
+    guid: 5619d83d0f52497155cf643abf9832dd
   m_configObjects: {}

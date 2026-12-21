@@ -9,6 +9,7 @@ public sealed class WinnerOrnaments : MaskableGraphic
 
     [SerializeField] private Layer layer;
     [SerializeField] private bool forestMotif;
+    [SerializeField] private bool libraryMotif;
     [SerializeField] private Color gold = new Color(1f, 0.73f, 0.30f);
     [SerializeField, Range(0f, 1f)] private float rayStrength = 0.20f;
     [SerializeField, Range(0f, 1f)] private float shimmerStrength = 0.24f;
@@ -45,7 +46,9 @@ public sealed class WinnerOrnaments : MaskableGraphic
         Vector2 sun = new Vector2(r.xMin + r.width * 0.5f, r.yMin + r.height * 0.83f);
         DrawRays(mesh, sun, unit * 1.15f, time);
         DrawMotes(mesh, r, unit, time);
-        if (forestMotif)
+        if (libraryMotif)
+            DrawBookEmblem(mesh, sun, unit * 0.045f, time);
+        else if (forestMotif)
             DrawLeafEmblem(mesh, sun, unit * 0.045f, time);
         else
             DrawEmblem(mesh, sun, unit * 0.045f, time);
@@ -138,6 +141,31 @@ public sealed class WinnerOrnaments : MaskableGraphic
             Triangle(mesh, root, middle + spread, end, edge, edge, light);
             Triangle(mesh, root, end, middle - spread, edge, light, light);
         }
+    }
+
+    private void DrawBookEmblem(VertexHelper mesh, Vector2 center, float radius, float time)
+    {
+        Color edge = gold;
+        edge.a = 0.9f;
+        Color page = Color.Lerp(gold, Color.white, 0.45f);
+        page.a = 0.9f + 0.1f * Mathf.Sin(time * 2f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Vector2 fold = center + Vector2.down * radius * 0.8f;
+            Vector2 top = center + Vector2.up * radius * 0.55f;
+            Vector2 outerTop = center + new Vector2(side * radius * 1.5f, radius);
+            Vector2 outerBottom = center + new Vector2(side * radius * 1.5f, -radius * 0.3f);
+            Quad(mesh, fold, outerBottom, outerTop, top, edge, edge, page, page);
+            for (int line = 0; line < 3; line++)
+            {
+                float y = radius * (-0.18f + line * 0.23f);
+                Vector2 a = center + new Vector2(side * radius * 0.22f, y);
+                Vector2 b = center + new Vector2(side * radius * 1.28f, y + radius * 0.25f);
+                Quad(mesh, a, b, b + Vector2.up * radius * 0.035f,
+                    a + Vector2.up * radius * 0.035f, edge, edge, edge, edge);
+            }
+        }
+        Diamond(mesh, center + Vector2.up * radius * 1.65f, radius * 0.18f, page);
     }
 
     private void DrawShimmer(VertexHelper mesh, Rect r, float time)
