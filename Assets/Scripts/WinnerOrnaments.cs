@@ -11,6 +11,7 @@ public sealed class WinnerOrnaments : MaskableGraphic
     [SerializeField] private bool forestMotif;
     [SerializeField] private bool libraryMotif;
     [SerializeField] private bool cafeMotif;
+    [SerializeField] private bool retroMotif;
     [SerializeField] private Color gold = new Color(1f, 0.73f, 0.30f);
     [SerializeField, Range(0f, 1f)] private float rayStrength = 0.20f;
     [SerializeField, Range(0f, 1f)] private float shimmerStrength = 0.24f;
@@ -47,7 +48,9 @@ public sealed class WinnerOrnaments : MaskableGraphic
         Vector2 sun = new Vector2(r.xMin + r.width * 0.5f, r.yMin + r.height * 0.83f);
         DrawRays(mesh, sun, unit * 1.15f, time);
         DrawMotes(mesh, r, unit, time);
-        if (cafeMotif)
+        if (retroMotif)
+            DrawSmiley(mesh, sun, unit * .045f);
+        else if (cafeMotif)
             DrawCupEmblem(mesh, sun, unit * 0.045f, time);
         else if (libraryMotif)
             DrawBookEmblem(mesh, sun, unit * 0.045f, time);
@@ -198,6 +201,25 @@ public sealed class WinnerOrnaments : MaskableGraphic
             float y = .55f + j * .19f;
             Vector2 p = center + new Vector2((i * .43f + .10f * Mathf.Sin(j * .9f + time * 2)) * r, y * r);
             Diamond(mesh, p, r * .045f * (1 - j * .12f), light);
+        }
+    }
+
+    private void DrawSmiley(VertexHelper mesh, Vector2 center, float r)
+    {
+        Color face = new Color(1f, .84f, .16f, 1f);
+        Color ink = new Color(.10f, .10f, .08f, 1f);
+        for (int i = 0; i < 32; i++)
+        {
+            float a = i * Mathf.PI * 2 / 32, b = (i + 1) * Mathf.PI * 2 / 32;
+            Triangle(mesh, center, center + Direction(a) * r, center + Direction(b) * r, face, face, face);
+        }
+        Diamond(mesh, center + new Vector2(-.34f, .28f) * r, r * .13f, ink);
+        Diamond(mesh, center + new Vector2(.34f, .28f) * r, r * .13f, ink);
+        for (int i = 0; i < 12; i++)
+        {
+            float a = Mathf.PI * (1.12f + i * .76f / 12), b = a + Mathf.PI * .76f / 12;
+            Quad(mesh, center + Direction(a) * r * .54f, center + Direction(b) * r * .54f,
+                center + Direction(b) * r * .43f, center + Direction(a) * r * .43f, ink, ink, ink, ink);
         }
     }
 
