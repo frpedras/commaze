@@ -15,7 +15,7 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.56, g: 0.54, b: 0.50, a: 1}
+  m_FogColor: {r: 0.56, g: 0.54, b: 0.5, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.012
   m_LinearFogStart: 0
@@ -153,7 +153,7 @@ MonoBehaviour:
   width: 21
   height: 21
   signs: 7
-  decorationCount: 10
+  decorationCount: 0
   wallPrefab: {fileID: 4243152037612862407, guid: f07a20e06e50fa8b879f0a27f8999862, type: 3}
   floorPrefab: {fileID: 9212911823146159187, guid: bb58350c4512b7b40095ca68e6e1a501, type: 3}
   playerPrefab: {fileID: 6608810736581736520, guid: 1143fee073e6ad94b822c8a6eb9e5d45, type: 3}
@@ -186,7 +186,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   targetFrameRate: 120
-  showFPS: 0
+  showFPS: 1
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -214,7 +214,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 0.97, b: 0.90, a: 1}
+  m_Color: {r: 1, g: 0.97, b: 0.9, a: 1}
   m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
@@ -356,7 +356,8 @@ MonoBehaviour:
   maze: {fileID: 35887350}
   chat: {fileID: 1800000003}
   winnerScreenPrefab: {fileID: 11400000, guid: 159044cdbb4bf8a3f2bdae7da5c3740d, type: 3}
-  winnerDisplaySeconds: 60
+  winnerDisplaySeconds: 10
+  testWinKey: 289
 --- !u!1 &1900000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -399,8 +400,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1d082a28cc454b849130459ef7259614, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   soundtrack: {fileID: 8300000, guid: de0a55790c8bf053a0639e4451f7e8cf, type: 3}
   volume: 0.85
 --- !u!1 &1900000004
@@ -416,6 +417,9 @@ GameObject:
   m_Layer: 0
   m_Name: Retro Interior
   m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1900000005
 Transform:
@@ -442,8 +446,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c1ee9324fcabe76eeca594a9679cb54c, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   maze: {fileID: 35887350}
   ceiling: {fileID: 2100000, guid: debab9b0d0304a6829314cacee704f20, type: 2}
 --- !u!1660057539 &9223372036854775807

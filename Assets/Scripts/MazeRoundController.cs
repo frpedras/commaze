@@ -3,13 +3,14 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Ends a maze round when a Twitch message contains its generated word.</summary>
+/// <summary>Ends a maze round and advances to the next playable scene.</summary>
 public sealed class MazeRoundController : MonoBehaviour
 {
     [SerializeField] private MazeGenerator maze;
     [SerializeField] private TwitchChatClient chat;
     [SerializeField] private MazeWinnerScreen winnerScreenPrefab;
     [SerializeField, Min(1f)] private float winnerDisplaySeconds = 6f;
+    [SerializeField] private KeyCode testWinKey = KeyCode.F8;
 
     private bool roundWon;
     private MazeWinnerScreen winnerScreen;
@@ -38,6 +39,24 @@ public sealed class MazeRoundController : MonoBehaviour
         if (message.Message.IndexOf(word, StringComparison.OrdinalIgnoreCase) < 0)
             return;
 
+        CompleteRound(message.Username, word);
+    }
+
+    private void Update()
+    {
+        if (!roundWon && Input.GetKeyDown(testWinKey))
+        {
+            string word = maze != null ? maze.GeneratedWord : null;
+            if (!string.IsNullOrEmpty(word))
+                CompleteRound("TestUser", word);
+        }
+    }
+
+    private void CompleteRound(string username, string word)
+    {
+        if (roundWon)
+            return;
+
         if (winnerScreenPrefab == null)
         {
             Debug.LogError("Assign a Maze Winner Screen prefab to the round controller.", this);
@@ -46,11 +65,11 @@ public sealed class MazeRoundController : MonoBehaviour
 
         roundWon = true;
         winnerScreen = Instantiate(winnerScreenPrefab);
-        winnerScreen.SetWinner(message.Username, word);
-        StartCoroutine(ReloadAfterDelay());
+        winnerScreen.SetWinner(username, word);
+        StartCoroutine(AdvanceAfterDelay());
     }
 
-    private IEnumerator ReloadAfterDelay()
+    private IEnumerator AdvanceAfterDelay()
     {
         float remaining = winnerDisplaySeconds;
         while (remaining > 0f)
@@ -60,12 +79,27 @@ public sealed class MazeRoundController : MonoBehaviour
             remaining -= Time.unscaledDeltaTime;
         }
 
-        int buildIndex = gameObject.scene.buildIndex;
-        if (buildIndex < 0)
+        int nextIndex = FindNextMazeScene(gameObject.scene.buildIndex);
+        if (nextIndex < 0)
         {
-            Debug.LogError("Cannot reload this maze: add its scene to the Unity build scene list.", this);
+            Debug.LogError("No maze scenes are enabled in the Unity build scene list.", this);
             yield break;
         }
-        SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
+        SceneManager.LoadSceneAsync(nextIndex, LoadSceneMode.Single);
+    }
+
+    private static int FindNextMazeScene(int currentIndex)
+    {
+        int count = SceneManager.sceneCountInBuildSettings;
+        for (int step = 1; step <= count; step++)
+        {
+            int index = (currentIndex + step) % count;
+            string path = SceneUtility.GetScenePathByBuildIndex(index);
+            if (!string.IsNullOrEmpty(path) &&
+                !string.Equals(System.IO.Path.GetFileNameWithoutExtension(path), "Twitch Login Scene",
+                    StringComparison.OrdinalIgnoreCase))
+                return index;
+        }
+        return -1;
     }
 }
