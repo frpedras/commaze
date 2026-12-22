@@ -20,4 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Rainy Cafe.unity
     guid: 99dba42f98394457429d95c35c1969d5
+  - enabled: 1
+    path: Assets/Scenes/Pyramid Interior.unity
+    guid: 48a8b9ac61b206508f00efc872d6941a
   m_configObjects: {}
