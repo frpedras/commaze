@@ -36,6 +36,11 @@ public class MazeGenerator : MonoBehaviour
             new Vector2Int(0, -1) 
         };
 
+    private void Awake()
+    {
+        MazeIntroScreen.Show(gameObject.scene.name);
+    }
+
     void Start()
     {
         GenerateMaze();
