@@ -14,6 +14,7 @@ public sealed class MazeRoundController : MonoBehaviour
 
     private bool roundWon;
     private MazeWinnerScreen winnerScreen;
+    private float remainingDisplaySeconds;
 
     private void OnEnable()
     {
@@ -44,8 +45,14 @@ public sealed class MazeRoundController : MonoBehaviour
 
     private void Update()
     {
-        if (!roundWon && Input.GetKeyDown(testWinKey))
+        if (Input.GetKeyDown(testWinKey))
         {
+            if (roundWon)
+            {
+                remainingDisplaySeconds = Mathf.Min(remainingDisplaySeconds, 1f);
+                return;
+            }
+
             string word = maze != null ? maze.GeneratedWord : null;
             if (!string.IsNullOrEmpty(word))
                 CompleteRound("TestUser", word);
@@ -64,6 +71,7 @@ public sealed class MazeRoundController : MonoBehaviour
         }
 
         roundWon = true;
+        remainingDisplaySeconds = winnerDisplaySeconds;
         winnerScreen = Instantiate(winnerScreenPrefab);
         winnerScreen.SetWinner(username, word);
         StartCoroutine(AdvanceAfterDelay());
@@ -71,12 +79,11 @@ public sealed class MazeRoundController : MonoBehaviour
 
     private IEnumerator AdvanceAfterDelay()
     {
-        float remaining = winnerDisplaySeconds;
-        while (remaining > 0f)
+        while (remainingDisplaySeconds > 0f)
         {
-            winnerScreen.SetCountdown(Mathf.CeilToInt(remaining));
+            winnerScreen.SetCountdown(Mathf.CeilToInt(remainingDisplaySeconds));
             yield return null;
-            remaining -= Time.unscaledDeltaTime;
+            remainingDisplaySeconds -= Time.unscaledDeltaTime;
         }
 
         int nextIndex = FindNextMazeScene(gameObject.scene.buildIndex);
